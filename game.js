@@ -49,13 +49,21 @@
   let rafId = 0;
 
   function loadBest() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const n = Number.parseInt(raw, 10);
-    return Number.isFinite(n) && n >= 0 ? n : 0;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const n = Number.parseInt(raw, 10);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    } catch {
+      return 0;
+    }
   }
 
   function saveBest(value) {
-    localStorage.setItem(STORAGE_KEY, String(value));
+    try {
+      localStorage.setItem(STORAGE_KEY, String(value));
+    } catch {
+      // Keep the in-memory best; persistence is best-effort.
+    }
   }
 
   function randomEmptyCell() {
@@ -180,7 +188,9 @@
       return;
     }
 
-    if (snake.some((s) => s.x === newHead.x && s.y === newHead.y)) {
+    const growing = Boolean(food && newHead.x === food.x && newHead.y === food.y);
+    const bodyToCheck = growing ? snake : snake.slice(0, -1);
+    if (bodyToCheck.some((s) => s.x === newHead.x && s.y === newHead.y)) {
       endGame();
       return;
     }
