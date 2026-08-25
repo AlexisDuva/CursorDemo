@@ -1,6 +1,12 @@
 {
   "name": "Snake",
-  "start": "cd /workspace && if ! curl -sf -o /dev/null http://localhost:3000/; then nohup python3 -m http.server 3000 --bind 0.0.0.0 > /tmp/snake-server.log 2>&1 & disown; fi; for i in $(seq 1 20); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 0.5; done; curl -sf -o /dev/null http://localhost:3000/ && echo 'Snake static server ready on http://localhost:3000' || { echo 'Snake static server failed to start' >&2; cat /tmp/snake-server.log >&2; exit 1; }",
+  "terminals": [
+    {
+      "name": "static-server",
+      "command": "python3 -m http.server 3000 --bind 0.0.0.0",
+      "description": "Serves the static Snake game over HTTP at http://localhost:3000"
+    }
+  ],
   "ports": [
     { "name": "web server", "port": 3000 }
   ]
